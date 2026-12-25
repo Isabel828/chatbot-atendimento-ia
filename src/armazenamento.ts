@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { Card } from './types';
 
-const PASTA = path.join(__dirname, '..', 'data');
+const PASTA = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
 const ARQ_CARDS = path.join(PASTA, 'cards.json');
 const ARQ_PLANILHA = path.join(PASTA, 'planilha_atendimentos.csv');
 const CABECALHO = 'id;data;cliente;categoria;prioridade;resumo;triagem;validado_em\n';

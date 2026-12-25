@@ -71,9 +71,13 @@ app.get('/api/planilha', (_req, res) => {
   res.download(caminhoPlanilha);
 });
 
-const porta = Number(process.env.PORT) || 3000;
-app.listen(porta, () => {
-  console.log(`Chatbot rodando em http://localhost:${porta}`);
-  console.log(`Painel da equipe em http://localhost:${porta}/painel.html`);
-  console.log(process.env.LLM_API_KEY ? 'Triagem: IA (com regras de reserva)' : 'Triagem: regras (sem chave de IA)');
-});
+export default app;
+
+if (require.main === module) {
+  const porta = Number(process.env.PORT) || 3000;
+  app.listen(porta, () => {
+    console.log(`Chatbot rodando em http://localhost:${porta}`);
+    console.log(`Painel da equipe em http://localhost:${porta}/painel.html`);
+    console.log(process.env.LLM_API_KEY ? 'Triagem: IA (com regras de reserva)' : 'Triagem: regras (sem chave de IA)');
+  });
+}
