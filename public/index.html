@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atendimento | Chatbot com IA</title>
+  <link rel="stylesheet" href="estilo.css" />
+</head>
+<body>
+  <main class="chat">
+    <header>
+      <h1>Atendimento</h1>
+      <a href="painel.html">Painel da equipe →</a>
+    </header>
+    <div id="mensagens" class="mensagens">
+      <div class="msg bot">Olá! Conte o que aconteceu, e eu registro seu pedido para a equipe.</div>
+    </div>
+    <form id="form">
+      <input id="cliente" placeholder="Seu nome" required />
+      <div class="linha">
+        <input id="mensagem" placeholder="Descreva seu problema..." required autocomplete="off" />
+        <button>Enviar</button>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    const lista = document.getElementById('mensagens');
+    const form = document.getElementById('form');
+
+    function adicionar(texto, quem) {
+      const div = document.createElement('div');
+      div.className = 'msg ' + quem;
+      div.textContent = texto;
+      lista.appendChild(div);
+      lista.scrollTop = lista.scrollHeight;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const cliente = document.getElementById('cliente').value;
+      const campo = document.getElementById('mensagem');
+      const mensagem = campo.value;
+      adicionar(mensagem, 'cliente');
+      campo.value = '';
+
+      try {
+        const resp = await fetch('/api/mensagens', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cliente, mensagem }),
+        });
+        const dados = await resp.json();
+        if (!resp.ok) return adicionar(dados.erro, 'bot');
+        adicionar(dados.resposta, 'bot');
+        adicionar(`Card #${dados.card.id} · ${dados.card.categoria} · prioridade ${dados.card.prioridade}`, 'info');
+      } catch {
+        adicionar('Não consegui enviar. Tente novamente.', 'bot');
+      }
+    });
+  </script>
+</body>
+</html>

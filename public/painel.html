@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel da equipe | Validação de cards</title>
+  <link rel="stylesheet" href="estilo.css" />
+</head>
+<body>
+  <main class="painel">
+    <header>
+      <h1>Validação de cards</h1>
+      <div>
+        <a href="/api/planilha">Baixar planilha</a> ·
+        <a href="index.html">Abrir chat</a>
+      </div>
+    </header>
+    <p class="dica">Os cards chegam pelo chat já classificados. Aprove para registrar automaticamente na planilha.</p>
+    <div id="resumo" class="resumo"></div>
+    <div id="cards"></div>
+  </main>
+
+  <script>
+    async function carregar() {
+      const cards = await (await fetch('/api/cards')).json();
+      const pendentes = cards.filter(c => c.status === 'Aguardando validação').length;
+      const aprovados = cards.filter(c => c.status === 'Aprovado').length;
+      document.getElementById('resumo').innerHTML =
+        `<span>Pendentes: <b>${pendentes}</b></span><span>Aprovados: <b>${aprovados}</b></span><span>Total: <b>${cards.length}</b></span>`;
+
+      const area = document.getElementById('cards');
+      area.innerHTML = cards.length ? '' : '<p class="dica">Nenhum card ainda. Envie uma mensagem pelo chat.</p>';
+      for (const c of cards) {
+        const el = document.createElement('div');
+        el.className = 'card ' + c.prioridade.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        el.innerHTML = `
+          <div class="topo"><b>#${c.id} · ${c.categoria}</b><span class="tag">${c.prioridade}</span></div>
+          <p></p>
+          <small></small>
+          <div class="acoes"></div>`;
+        el.querySelector('p').textContent = c.resumo;
+        el.querySelector('small').textContent = `${c.cliente} · ${c.criadoEm} · triagem: ${c.origemTriagem} · ${c.status}`;
+        if (c.status === 'Aguardando validação') {
+          const acoes = el.querySelector('.acoes');
+          for (const [acao, rotulo] of [['aprovar', 'Aprovar'], ['recusar', 'Recusar']]) {
+            const b = document.createElement('button');
+            b.textContent = rotulo;
+            b.className = acao;
+            b.onclick = async () => { await fetch(`/api/cards/${c.id}/${acao}`, { method: 'POST' }); carregar(); };
+            acoes.appendChild(b);
+          }
+        }
+        area.appendChild(el);
+      }
+    }
+    carregar();
+    setInterval(carregar, 5000);
+  </script>
+</body>
+</html>
