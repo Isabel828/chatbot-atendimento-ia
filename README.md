@@ -284,6 +284,8 @@ npm test
 
 Resultado da última execução: **13 testes, 13 aprovados, 0 falhas**.
 
+Os testes e a checagem de tipos do TypeScript rodam automaticamente no GitHub Actions a cada envio de código.
+
 | Arquivo | O que é testado |
 |---|---|
 | `tests/triagem.test.ts` | Classificação de cada categoria, elevação para prioridade Alta, mensagem sem palavra-chave e corte do resumo |
